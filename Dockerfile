@@ -41,6 +41,9 @@ RUN set -eux; \
         mkdir -p "$dir"; \
         curl -fsSL "https://pecl.php.net/get/$ext.tgz" | tar -xz --strip-components=1 -C "$dir"; \
     done; \
+    # PHP 8.6 removed the XtOffsetOf macro, which imagick <= 3.8.1 still uses. It was only an alias
+    # for the standard offsetof, so this is safe on every PHP version.
+    sed -i 's/\bXtOffsetOf\b/offsetof/g' /usr/src/php/ext/imagick/*.c /usr/src/php/ext/imagick/*.h; \
     docker-php-ext-configure gd --with-freetype --with-webp --with-jpeg; \
     docker-php-ext-install -j"$(nproc)" pdo_mysql mysqli gd exif gmp intl xsl soap zip imagick redis; \
     # OPcache is compiled in from PHP 8.5 on
